@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>平平 &amp; Yeti · 复古像素回忆录</title>
+  <title>平平 &amp; Yeti</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -801,12 +801,17 @@
             type="text"
             placeholder="写下想和对方一起做的事..."
             class="flex-1 border-2 border-[#3A2E39] px-3 py-2 text-sm bg-[#FFFDF8] focus:outline-none focus:bg-white"
-            maxlength="40"
+            maxlength="80"
           />
           <button type="submit" class="pixel-btn bg-[#FFE58F] px-3.5 py-2 text-xs font-bold shrink-0">
             添加
           </button>
         </form>
+
+        <div class="flex items-center justify-between text-[11px] text-[#7A6D79]">
+          <span>⠿ 按住左侧手柄可拖动排序，已完成事项自动沉底</span>
+          <span>点击 ✎ 可编辑文字与备注</span>
+        </div>
 
         <ul id="wishList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
           <!-- Rendered by JS -->
@@ -964,14 +969,15 @@
     </div>
   </div>
 
-  <!-- MODAL: ADD MILESTONE -->
+  <!-- MODAL: ADD / EDIT MILESTONE -->
   <div id="milestoneModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
-    <div class="pixel-box bg-white w-full max-w-md p-5 space-y-4">
+    <div class="pixel-box bg-white w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between border-b-2 border-[#3A2E39] pb-2">
-        <h3 class="font-extrabold text-base">📌 添加时光轴节点</h3>
+        <h3 id="msModalTitle" class="font-extrabold text-base">📌 添加时光轴节点</h3>
         <button type="button" id="closeMilestoneBtn" class="pixel-btn bg-[#FFE3EA] px-2 py-0.5 text-xs font-bold">✕</button>
       </div>
       <form id="milestoneForm" class="space-y-3 text-sm">
+        <input type="hidden" id="msEditId" />
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold mb-1 text-xs">日期</label>
@@ -988,10 +994,15 @@
         </div>
         <div>
           <label class="block font-bold mb-1 text-xs">小故事</label>
-          <textarea id="msDesc" rows="3" placeholder="记录当时的心情或趣事..." class="w-full border-2 border-[#3A2E39] px-3 py-2 bg-[#FFFDF8]" maxlength="150" required></textarea>
+          <textarea id="msDesc" rows="3" placeholder="记录当时的心情或趣事..." class="w-full border-2 border-[#3A2E39] px-3 py-2 bg-[#FFFDF8]" maxlength="300" required></textarea>
+        </div>
+        <div>
+          <label class="block font-bold mb-1 text-xs">上传照片（可选，支持多张，自动压缩同步）</label>
+          <input id="msPhotoFiles" type="file" accept="image/*" multiple class="w-full text-xs border-2 border-[#3A2E39] p-1.5 bg-[#FFFDF8]" />
+          <div id="msPhotoPreviewList" class="grid grid-cols-3 gap-2 mt-2"></div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="submit" class="pixel-btn bg-[#FF7B9C] text-white px-4 py-2 text-xs font-bold">写入时光轴</button>
+          <button id="msSubmitBtn" type="submit" class="pixel-btn bg-[#FF7B9C] text-white px-4 py-2 text-xs font-bold">写入时光轴</button>
         </div>
       </form>
     </div>
@@ -1125,17 +1136,99 @@
 
   <!-- MODAL: READ SAVED LETTER -->
   <div id="readLetterModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
-    <div class="pixel-box bg-[#FFFDF7] w-full max-w-lg p-5 space-y-4 animate-letter-pop">
+    <div class="pixel-box bg-[#FFFDF7] w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4 animate-letter-pop">
       <div class="flex items-center justify-between border-b-2 border-[#3A2E39] pb-2">
         <span id="readLetterMeta" class="font-pixel text-[10px] bg-[#FFE58F] border border-[#3A2E39] px-2 py-1"></span>
         <button type="button" id="closeReadLetterBtn" class="pixel-btn bg-[#FFE3EA] px-2 py-0.5 text-xs font-bold">✕</button>
       </div>
       <h3 id="readLetterTitle" class="font-extrabold text-lg text-[#3A2E39] break-words"></h3>
-      <div id="readLetterBody" class="letter-paper border-2 border-[#3A2E39] p-3 min-h-[160px] max-h-[55vh] overflow-y-auto text-sm text-[#3A2E39] whitespace-pre-wrap break-words"></div>
+      <div id="readLetterBody" class="letter-paper border-2 border-[#3A2E39] p-3 min-h-[140px] max-h-[38vh] overflow-y-auto text-sm text-[#3A2E39] whitespace-pre-wrap break-words"></div>
       <div class="flex items-center justify-between text-xs font-bold text-[#6B5B69]">
         <span id="readLetterWordCount"></span>
         <span id="readLetterTime"></span>
       </div>
+
+      <div class="border-t-2 border-dashed border-[#CBBBA8] pt-3 space-y-3">
+        <div class="flex items-center justify-between text-xs font-bold text-[#6B5B69]">
+          <span>💌 回信记录</span>
+          <span id="readLetterReplyCount">0 封回信</span>
+        </div>
+
+        <div id="readLetterRepliesList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+          <!-- Rendered by JS -->
+        </div>
+
+        <form id="replyLetterForm" class="space-y-2 border-2 border-[#3A2E39] bg-[#FFF8EE] p-3">
+          <input type="hidden" id="replyTargetLetterId" />
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <label for="replyAuthor" class="text-xs font-bold">回信人：</label>
+              <select id="replyAuthor" class="border-2 border-[#3A2E39] px-2 py-0.5 text-xs font-bold bg-white">
+                <option value="P1">平平</option>
+                <option value="P2">Yeti</option>
+              </select>
+            </div>
+            <span id="replyCharCount" class="text-[11px] font-bold text-[#6B5B69]">已写 0 字</span>
+          </div>
+          <textarea
+            id="replyBody"
+            rows="3"
+            placeholder="写下给对方的回信..."
+            class="w-full border-2 border-[#3A2E39] px-3 py-1 text-sm letter-paper focus:outline-none resize-y min-h-[76px] max-h-[28vh]"
+            required
+          ></textarea>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] text-[#6B5B69]">不限字数，回信会保存在这封信下方</span>
+            <button type="submit" class="pixel-btn bg-[#FF7B9C] text-white px-3 py-1.5 text-xs font-bold">
+              ✉ 寄出回信
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT WISH ITEM -->
+  <div id="editWishModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+    <div class="pixel-box bg-[#FFFDF7] w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-[#3A2E39] pb-2">
+        <div class="flex items-center gap-2">
+          <span class="font-pixel text-[10px] bg-[#FFE58F] text-[#3A2E39] px-2 py-1 border border-[#3A2E39]">EDIT WISH</span>
+          <span class="text-xs font-bold text-[#6B5B69]">编辑事项与备注</span>
+        </div>
+        <button type="button" id="closeEditWishBtn" class="pixel-btn bg-[#FFE3EA] px-2 py-0.5 text-xs font-bold">✕</button>
+      </div>
+
+      <form id="editWishForm" class="space-y-3 text-sm">
+        <input type="hidden" id="editWishId" />
+        <div>
+          <label class="block text-xs font-bold mb-1">事项内容</label>
+          <input
+            id="editWishText"
+            type="text"
+            placeholder="写下想一起做的事..."
+            class="w-full border-2 border-[#3A2E39] px-3 py-2 text-sm font-medium bg-white focus:outline-none"
+            maxlength="80"
+            required
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">备注（可选）</label>
+          <textarea
+            id="editWishNote"
+            rows="4"
+            placeholder="可以记录计划时间、地点、想带的东西，或完成后的小感想..."
+            class="w-full border-2 border-[#3A2E39] px-3 py-2 text-xs bg-[#FFFDF8] focus:outline-none resize-y min-h-[90px]"
+            maxlength="500"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="cancelEditWishBtn" class="pixel-btn bg-[#F3ECE1] px-3 py-1.5 text-xs font-bold">取消</button>
+          <button type="submit" class="pixel-btn bg-[#A8E6CF] px-4 py-1.5 text-xs font-bold">保存修改</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1586,7 +1679,9 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
       }
 
       function renderHero() {
-        document.getElementById('coupleTitle').textContent = `${state.p1Name} & ${state.p2Name}`;
+        const pairTitle = `${state.p1Name} & ${state.p2Name}`;
+        document.title = pairTitle;
+        document.getElementById('coupleTitle').textContent = pairTitle;
         document.getElementById('coupleSlogan').innerHTML =
           escapeHtml(state.slogan) + '<span class="blink-cursor">_</span>';
         document.getElementById('heartCountDisplay').textContent = '♥ ' + state.hearts;
@@ -1614,6 +1709,9 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         const letterSelect = document.getElementById('letterAuthor');
         letterSelect.options[0].textContent = state.p1Name;
         letterSelect.options[1].textContent = state.p2Name;
+        const replySelect = document.getElementById('replyAuthor');
+        replySelect.options[0].textContent = state.p1Name;
+        replySelect.options[1].textContent = state.p2Name;
 
         const setupBox = document.getElementById('sinceSetupBox');
         const counterGrid = document.getElementById('sinceCounterGrid');
@@ -1663,22 +1761,50 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         container.className = "relative pl-6 sm:pl-8 space-y-5 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-2 before:bottom-2 before:w-[3px] before:bg-[#3A2E39]";
         const sorted = [...state.milestones].sort((a, b) => a.date.localeCompare(b.date));
         container.innerHTML = sorted
-          .map((item) => `
-            <article class="relative pixel-box-sm p-4 bg-white">
-              <span class="absolute -left-[25px] sm:-left-[29px] top-5 w-4 h-4 bg-[#FF7B9C] border-2 border-[#3A2E39]"></span>
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <div class="flex items-center gap-2">
-                  <span class="font-pixel text-[10px] px-2 py-0.5 border-2 border-[#3A2E39]" style="background:${escapeHtml(item.color || '#FFE3EA')}">
-                    ${escapeHtml(item.tag || 'MEMORY')}
-                  </span>
-                  <span class="font-vt text-lg font-bold text-[#6B5B69]">${escapeHtml(item.date)}</span>
+          .map((item) => {
+            const imgs = Array.isArray(item.imgs)
+              ? item.imgs.filter(Boolean)
+              : (item.img ? [item.img] : []);
+            const photosHtml = imgs.length === 1
+              ? `
+                <div class="mt-3">
+                  <button type="button" data-open-ms-photo="${escapeHtml(item.id)}" data-ms-photo-idx="0" class="block border-2 border-[#3A2E39] bg-[#FFF8EE] overflow-hidden cursor-pointer group">
+                    <img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(item.title)}" class="max-h-64 w-auto max-w-full object-cover pixel-img group-hover:scale-105 transition-transform duration-200" />
+                  </button>
                 </div>
-                <button type="button" data-del-milestone="${escapeHtml(item.id)}" class="text-[11px] font-bold text-[#8A7B88] hover:text-[#D93860]">删除</button>
-              </div>
-              <h3 class="font-extrabold text-base mb-1">${escapeHtml(item.title)}</h3>
-              <p class="text-sm text-[#5C4D5B] leading-relaxed">${escapeHtml(item.desc)}</p>
-            </article>
-          `)
+              `
+              : (imgs.length > 1
+                ? `
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
+                    ${imgs.map((src, idx) => `
+                      <button type="button" data-open-ms-photo="${escapeHtml(item.id)}" data-ms-photo-idx="${idx}" class="block border-2 border-[#3A2E39] bg-[#FFF8EE] overflow-hidden cursor-pointer group">
+                        <img src="${escapeHtml(src)}" alt="${escapeHtml(item.title)} ${idx + 1}" class="w-full h-28 sm:h-32 object-cover pixel-img group-hover:scale-105 transition-transform duration-200" />
+                      </button>
+                    `).join('')}
+                  </div>
+                `
+                : '');
+            return `
+              <article class="relative pixel-box-sm p-4 bg-white">
+                <span class="absolute -left-[25px] sm:-left-[29px] top-5 w-4 h-4 bg-[#FF7B9C] border-2 border-[#3A2E39]"></span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-pixel text-[10px] px-2 py-0.5 border-2 border-[#3A2E39]" style="background:${escapeHtml(item.color || '#FFE3EA')}">
+                      ${escapeHtml(item.tag || 'MEMORY')}
+                    </span>
+                    <span class="font-vt text-lg font-bold text-[#6B5B69]">${escapeHtml(item.date)}</span>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <button type="button" data-edit-milestone="${escapeHtml(item.id)}" class="text-[11px] font-bold text-[#6B5B69] hover:text-[#FF7B9C] cursor-pointer" title="编辑或上传照片">✎ 编辑/传图</button>
+                    <button type="button" data-del-milestone="${escapeHtml(item.id)}" class="text-[11px] font-bold text-[#8A7B88] hover:text-[#D93860] cursor-pointer">删除</button>
+                  </div>
+                </div>
+                <h3 class="font-extrabold text-base mb-1 break-words">${escapeHtml(item.title)}</h3>
+                <p class="text-sm text-[#5C4D5B] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(item.desc)}</p>
+                ${photosHtml}
+              </article>
+            `;
+          })
           .join('');
       }
 
@@ -1736,7 +1862,14 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
           .join('');
       }
 
+      function normalizeWishesOrder() {
+        const todo = state.wishes.filter((w) => !w.done);
+        const done = state.wishes.filter((w) => w.done);
+        state.wishes = todo.concat(done);
+      }
+
       function renderWishlist() {
+        normalizeWishesOrder();
         const ul = document.getElementById('wishList');
         const total = state.wishes.length;
         const doneCount = state.wishes.filter((w) => w.done).length;
@@ -1768,18 +1901,38 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         }
 
         ul.innerHTML = visible
-          .map((w) => `
-            <li class="flex items-center justify-between gap-2 border-2 border-[#3A2E39] px-3 py-2 ${w.done ? 'bg-[#F0FBF6]' : 'bg-[#FFFDF8]'}">
-              <label class="flex items-center gap-2.5 cursor-pointer flex-1 text-sm">
-                <input type="checkbox" data-toggle-wish="${escapeHtml(w.id)}" ${w.done ? 'checked' : ''} class="w-4 h-4 accent-[#FF7B9C] cursor-pointer" />
-                <span class="${w.done ? 'line-through text-[#8A7B88]' : 'font-medium'}">${escapeHtml(w.text)}</span>
-              </label>
-              <div class="flex items-center gap-2 shrink-0">
-                ${w.done ? '<span class="font-pixel text-[9px] text-[#2B8A63]">DONE</span>' : ''}
-                <button type="button" data-del-wish="${escapeHtml(w.id)}" class="text-[11px] font-bold text-[#8A7B88] hover:text-[#D93860]" title="删除">✕</button>
-              </div>
-            </li>
-          `)
+          .map((w) => {
+            const note = (w.note || '').trim();
+            return `
+              <li
+                data-wish-id="${escapeHtml(w.id)}"
+                data-wish-done="${w.done ? '1' : '0'}"
+                class="flex items-start justify-between gap-2 border-2 border-[#3A2E39] px-2.5 py-2 transition-colors ${w.done ? 'bg-[#F0FBF6]' : 'bg-[#FFFDF8]'}"
+              >
+                <div class="flex items-start gap-2 flex-1 min-w-0">
+                  <button
+                    type="button"
+                    data-wish-drag-handle
+                    class="mt-0.5 cursor-grab active:cursor-grabbing select-none touch-none text-[#8A7B88] hover:text-[#3A2E39] px-0.5 text-sm leading-none shrink-0"
+                    title="按住拖动排序"
+                    aria-label="按住拖动排序"
+                  >⠿</button>
+                  <div class="flex-1 min-w-0">
+                    <label class="flex items-start gap-2 cursor-pointer text-sm">
+                      <input type="checkbox" data-toggle-wish="${escapeHtml(w.id)}" ${w.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#FF7B9C] cursor-pointer shrink-0" />
+                      <span class="break-words ${w.done ? 'line-through text-[#8A7B88]' : 'font-medium'}">${escapeHtml(w.text)}</span>
+                    </label>
+                    ${note ? `<p class="mt-1 pl-6 text-xs text-[#6B5B69] break-words whitespace-pre-wrap leading-relaxed">${escapeHtml(note)}</p>` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
+                  ${w.done ? '<span class="font-pixel text-[9px] text-[#2B8A63]">DONE</span>' : ''}
+                  <button type="button" data-edit-wish="${escapeHtml(w.id)}" class="text-xs font-bold text-[#8A7B88] hover:text-[#3A2E39] px-1 cursor-pointer" title="编辑文字与备注">✎</button>
+                  <button type="button" data-del-wish="${escapeHtml(w.id)}" class="text-[11px] font-bold text-[#8A7B88] hover:text-[#D93860] px-0.5 cursor-pointer" title="删除">✕</button>
+                </div>
+              </li>
+            `;
+          })
           .join('');
       }
 
@@ -1802,6 +1955,7 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
             const authorLabel = isP1 ? state.p1Name : state.p2Name;
             const title = n.title || '一封悄悄话';
             const text = n.text || '';
+            const replyCount = Array.isArray(n.replies) ? n.replies.length : 0;
             return `
               <button type="button" data-read-letter="${escapeHtml(n.id)}" class="w-full text-left border-2 border-[#3A2E39] p-2.5 ${isP1 ? 'bg-[#FFF0F4]' : 'bg-[#EEF7FF]'} hover:translate-x-0.5 transition-transform flex items-center justify-between gap-2 cursor-pointer">
                 <div class="min-w-0 flex-1">
@@ -1813,7 +1967,7 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
                 </div>
                 <div class="text-right shrink-0">
                   <span class="block text-[11px] text-[#6B5B69]">${escapeHtml(n.time)}</span>
-                  <span class="block text-[10px] text-[#8A7B88]">${text.length} 字</span>
+                  <span class="block text-[10px] text-[#8A7B88]">${text.length} 字${replyCount > 0 ? ` · ↩ ${replyCount} 回信` : ''}</span>
                 </div>
               </button>
             `;
@@ -1827,6 +1981,12 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         renderGallery();
         renderWishlist();
         renderNotes();
+        const readModal = document.getElementById('readLetterModal');
+        if (readModal && !readModal.classList.contains('hidden')) {
+          const openId = document.getElementById('replyTargetLetterId').value;
+          const openLetter = state.notes.find((n) => n.id === openId);
+          if (openLetter) renderLetterReplies(openLetter);
+        }
       }
 
       function spawnFloatingHeart(x, y) {
@@ -2420,18 +2580,116 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
       });
 
       // Timeline events
-      function openMilestoneModal() {
-        document.getElementById('msDate').value = new Date().toISOString().slice(0, 10);
-        document.getElementById('milestoneModal').classList.remove('hidden');
+      let pendingMsImgs = [];
+      let isCompressingMsImgs = false;
+
+      function renderMsPhotoPreviewList() {
+        const listEl = document.getElementById('msPhotoPreviewList');
+        if (!pendingMsImgs.length) {
+          listEl.innerHTML = '';
+          return;
+        }
+        listEl.innerHTML = pendingMsImgs
+          .map((src, idx) => `
+            <div class="relative border-2 border-[#3A2E39] bg-[#FFF8EE] overflow-hidden">
+              <img src="${escapeHtml(src)}" alt="预览 ${idx + 1}" class="w-full h-20 object-cover pixel-img" />
+              <button type="button" data-remove-ms-preview="${idx}" class="absolute top-1 right-1 bg-[#FFE3EA] border border-[#3A2E39] px-1 text-[10px] font-bold leading-tight cursor-pointer" title="移除照片">✕</button>
+            </div>
+          `)
+          .join('');
       }
-      document.getElementById('openAddMilestoneBtn').addEventListener('click', openMilestoneModal);
+
+      function openMilestoneModal(editId) {
+        const modal = document.getElementById('milestoneModal');
+        const editItem = editId ? state.milestones.find((m) => m.id === editId) : null;
+        document.getElementById('msPhotoFiles').value = '';
+        if (editItem) {
+          document.getElementById('msEditId').value = editItem.id;
+          document.getElementById('msModalTitle').textContent = '📌 编辑时光轴节点';
+          document.getElementById('msSubmitBtn').textContent = '保存修改';
+          document.getElementById('msDate').value = editItem.date || new Date().toISOString().slice(0, 10);
+          document.getElementById('msTag').value = editItem.tag || 'MEMORY';
+          document.getElementById('msTitle').value = editItem.title || '';
+          document.getElementById('msDesc').value = editItem.desc || '';
+          pendingMsImgs = Array.isArray(editItem.imgs)
+            ? editItem.imgs.filter(Boolean).slice()
+            : (editItem.img ? [editItem.img] : []);
+        } else {
+          document.getElementById('msEditId').value = '';
+          document.getElementById('msModalTitle').textContent = '📌 添加时光轴节点';
+          document.getElementById('msSubmitBtn').textContent = '写入时光轴';
+          document.getElementById('msDate').value = new Date().toISOString().slice(0, 10);
+          document.getElementById('msTag').value = 'MEMORY';
+          document.getElementById('msTitle').value = '';
+          document.getElementById('msDesc').value = '';
+          pendingMsImgs = [];
+        }
+        renderMsPhotoPreviewList();
+        modal.classList.remove('hidden');
+      }
+
+      document.getElementById('openAddMilestoneBtn').addEventListener('click', () => openMilestoneModal());
       document.getElementById('closeMilestoneBtn').addEventListener('click', () => {
         document.getElementById('milestoneModal').classList.add('hidden');
+      });
+
+      document.getElementById('msPhotoFiles').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        isCompressingMsImgs = true;
+        let remaining = files.length;
+        files.forEach((file) => {
+          compressImageFile(file, 900, 0.82, (dataUrl) => {
+            if (dataUrl) pendingMsImgs.push(dataUrl);
+            remaining -= 1;
+            if (remaining <= 0) {
+              isCompressingMsImgs = false;
+              renderMsPhotoPreviewList();
+            }
+          });
+        });
+        e.target.value = '';
+      });
+
+      document.getElementById('msPhotoPreviewList').addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('[data-remove-ms-preview]');
+        if (!removeBtn) return;
+        const idx = Number(removeBtn.dataset.removeMsPreview);
+        if (!Number.isNaN(idx)) {
+          pendingMsImgs.splice(idx, 1);
+          renderMsPhotoPreviewList();
+        }
       });
 
       document.getElementById('timelineContainer').addEventListener('click', (e) => {
         if (e.target.closest('[data-quick-milestone]')) {
           openMilestoneModal();
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-milestone]');
+        if (editBtn) {
+          openMilestoneModal(editBtn.dataset.editMilestone);
+          playChime('tap');
+          return;
+        }
+        const photoBtn = e.target.closest('[data-open-ms-photo]');
+        if (photoBtn) {
+          const item = state.milestones.find((m) => m.id === photoBtn.dataset.openMsPhoto);
+          if (item) {
+            const imgs = Array.isArray(item.imgs)
+              ? item.imgs.filter(Boolean)
+              : (item.img ? [item.img] : []);
+            const idx = Number(photoBtn.dataset.msPhotoIdx) || 0;
+            const src = imgs[idx] || imgs[0];
+            if (src) {
+              document.getElementById('lbMeta').textContent = `${item.date} · ${item.tag || 'MEMORY'}`;
+              document.getElementById('lbVisual').innerHTML = `<img src="${escapeHtml(src)}" alt="${escapeHtml(item.title)}" class="w-full h-auto block pixel-img" />`;
+              document.getElementById('lbTitle').textContent = item.title;
+              document.getElementById('lbDesc').textContent = item.desc;
+              document.getElementById('lightboxModal').classList.remove('hidden');
+              playChime('tap');
+            }
+          }
           return;
         }
         const delBtn = e.target.closest('[data-del-milestone]');
@@ -2446,16 +2704,46 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
 
       document.getElementById('milestoneForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        if (isCompressingMsImgs) {
+          showToast('照片正在压缩处理中，请稍候 1 秒再保存~');
+          return;
+        }
+        const editId = document.getElementById('msEditId').value;
         const date = document.getElementById('msDate').value;
         const tag = document.getElementById('msTag').value.trim().toUpperCase() || 'MEMORY';
         const title = document.getElementById('msTitle').value.trim();
         const desc = document.getElementById('msDesc').value.trim();
         if (!date || !title || !desc) return;
-        const palette = ['#FFE3EA', '#BCE3FF', '#FFE58F', '#A8E6CF', '#D6C8FF'];
-        const color = palette[state.milestones.length % palette.length];
-        state.milestones.push({ id: 'm' + Date.now(), date, tag, color, title, desc });
+
+        if (editId) {
+          const existing = state.milestones.find((m) => m.id === editId);
+          if (existing) {
+            existing.date = date;
+            existing.tag = tag;
+            existing.title = title;
+            existing.desc = desc;
+            existing.imgs = pendingMsImgs.slice();
+            delete existing.img;
+          }
+        } else {
+          const palette = ['#FFE3EA', '#BCE3FF', '#FFE58F', '#A8E6CF', '#D6C8FF'];
+          const color = palette[state.milestones.length % palette.length];
+          state.milestones.push({
+            id: 'm' + Date.now(),
+            date,
+            tag,
+            color,
+            title,
+            desc,
+            imgs: pendingMsImgs.slice()
+          });
+        }
+
+        document.getElementById('msEditId').value = '';
         document.getElementById('msTitle').value = '';
         document.getElementById('msDesc').value = '';
+        pendingMsImgs = [];
+        renderMsPhotoPreviewList();
         commitState();
         renderTimeline();
         document.getElementById('milestoneModal').classList.add('hidden');
@@ -2581,13 +2869,30 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         const wish = state.wishes.find((w) => w.id === cb.dataset.toggleWish);
         if (wish) {
           wish.done = cb.checked;
+          normalizeWishesOrder();
           commitState();
           renderWishlist();
           playChime('heart');
         }
       });
 
+      function openEditWishModal(wishId) {
+        const wish = state.wishes.find((w) => w.id === wishId);
+        if (!wish) return;
+        document.getElementById('editWishId').value = wish.id;
+        document.getElementById('editWishText').value = wish.text || '';
+        document.getElementById('editWishNote').value = wish.note || '';
+        document.getElementById('editWishModal').classList.remove('hidden');
+        document.getElementById('editWishText').focus();
+        playChime('tap');
+      }
+
       document.getElementById('wishList').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-wish]');
+        if (editBtn) {
+          openEditWishModal(editBtn.dataset.editWish);
+          return;
+        }
         const delBtn = e.target.closest('[data-del-wish]');
         if (!delBtn) return;
         state.wishes = state.wishes.filter((w) => w.id !== delBtn.dataset.delWish);
@@ -2596,17 +2901,147 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         playChime('tap');
       });
 
+      document.getElementById('closeEditWishBtn').addEventListener('click', () => {
+        document.getElementById('editWishModal').classList.add('hidden');
+      });
+      document.getElementById('cancelEditWishBtn').addEventListener('click', () => {
+        document.getElementById('editWishModal').classList.add('hidden');
+      });
+
+      document.getElementById('editWishForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editWishId').value;
+        const text = document.getElementById('editWishText').value.trim();
+        const note = document.getElementById('editWishNote').value.trim();
+        if (!text) return;
+        const wish = state.wishes.find((w) => w.id === id);
+        if (wish) {
+          wish.text = text;
+          wish.note = note;
+          commitState();
+          renderWishlist();
+          playChime('heart');
+        }
+        document.getElementById('editWishModal').classList.add('hidden');
+      });
+
       document.getElementById('addWishForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const input = document.getElementById('wishInput');
         const text = input.value.trim();
         if (!text) return;
-        state.wishes.unshift({ id: 'w' + Date.now(), text, done: false });
+        state.wishes.unshift({ id: 'w' + Date.now(), text, note: '', done: false });
+        normalizeWishesOrder();
         input.value = '';
         commitState();
         renderWishlist();
         playChime('tap');
       });
+
+      // Wishlist drag-to-reorder (supports mouse & touch, keeps completed items sunk at bottom)
+      (function setupWishDrag() {
+        const ul = document.getElementById('wishList');
+        let dragState = null;
+
+        function clearDragVisuals() {
+          if (!dragState) return;
+          dragState.li.classList.remove('opacity-70', 'ring-2', 'ring-[#FF7B9C]');
+          dragState = null;
+        }
+
+        ul.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          const handle = e.target.closest('[data-wish-drag-handle]');
+          const li = e.target.closest('li[data-wish-id]');
+          if (!li) return;
+          if (!handle) {
+            if (e.pointerType !== 'mouse' || e.target.closest('input, button, label')) return;
+          } else {
+            e.preventDefault();
+          }
+
+          const initialIds = [...ul.querySelectorAll('li[data-wish-id]')].map((el) => el.dataset.wishId);
+          dragState = {
+            li,
+            doneFlag: li.dataset.wishDone,
+            pointerId: e.pointerId,
+            startY: e.clientY,
+            moved: false,
+            initialIds
+          };
+          if (handle) {
+            try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!dragState || e.pointerId !== dragState.pointerId) return;
+          if (!dragState.moved) {
+            if (Math.abs(e.clientY - dragState.startY) < 4) return;
+            dragState.moved = true;
+            dragState.li.classList.add('opacity-70', 'ring-2', 'ring-[#FF7B9C]');
+            if (window.getSelection) {
+              try { window.getSelection().removeAllRanges(); } catch (err) {}
+            }
+          }
+
+          const ulRect = ul.getBoundingClientRect();
+          if (e.clientY < ulRect.top + 28) ul.scrollTop -= 8;
+          else if (e.clientY > ulRect.bottom - 28) ul.scrollTop += 8;
+
+          const siblings = [...ul.querySelectorAll('li[data-wish-id]')].filter(
+            (el) => el !== dragState.li && el.dataset.wishDone === dragState.doneFlag
+          );
+          if (!siblings.length) return;
+
+          let inserted = false;
+          for (const sib of siblings) {
+            const rect = sib.getBoundingClientRect();
+            const midY = rect.top + rect.height / 2;
+            if (e.clientY < midY) {
+              ul.insertBefore(dragState.li, sib);
+              inserted = true;
+              break;
+            }
+          }
+          if (!inserted) {
+            const lastSameGroup = siblings[siblings.length - 1];
+            ul.insertBefore(dragState.li, lastSameGroup.nextSibling);
+          }
+        });
+
+        function finishDrag(e) {
+          if (!dragState || e.pointerId !== dragState.pointerId) return;
+          const { moved, initialIds } = dragState;
+          clearDragVisuals();
+          if (!moved) return;
+
+          const newIds = [...ul.querySelectorAll('li[data-wish-id]')].map((el) => el.dataset.wishId);
+          const changed = newIds.length === initialIds.length && newIds.some((id, idx) => id !== initialIds[idx]);
+          if (!changed) return;
+
+          const byId = new Map(state.wishes.map((w) => [w.id, w]));
+          const reorderedSubset = newIds.map((id) => byId.get(id)).filter(Boolean);
+
+          if (state.wishFilter === 'todo') {
+            const doneWishes = state.wishes.filter((w) => w.done);
+            state.wishes = reorderedSubset.concat(doneWishes);
+          } else if (state.wishFilter === 'done') {
+            const todoWishes = state.wishes.filter((w) => !w.done);
+            state.wishes = todoWishes.concat(reorderedSubset);
+          } else {
+            state.wishes = reorderedSubset;
+          }
+
+          normalizeWishesOrder();
+          commitState();
+          renderWishlist();
+          playChime('tap');
+        }
+
+        window.addEventListener('pointerup', finishDrag);
+        window.addEventListener('pointercancel', clearDragVisuals);
+      })();
 
       // Mailbox & Letter events
       document.getElementById('pixelMailboxBtn').addEventListener('click', openLetterModal);
@@ -2643,10 +3078,48 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         });
       });
 
-      document.getElementById('notesList').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-read-letter]');
-        if (!btn) return;
-        const letter = state.notes.find((n) => n.id === btn.dataset.readLetter);
+      function updateReplyCharCount() {
+        const bodyEl = document.getElementById('replyBody');
+        const countEl = document.getElementById('replyCharCount');
+        if (bodyEl && countEl) {
+          countEl.textContent = `已写 ${bodyEl.value.length} 字`;
+        }
+      }
+
+      function renderLetterReplies(letter) {
+        const replies = Array.isArray(letter.replies) ? letter.replies : [];
+        const listEl = document.getElementById('readLetterRepliesList');
+        document.getElementById('readLetterReplyCount').textContent = `${replies.length} 封回信`;
+
+        if (!replies.length) {
+          listEl.innerHTML = `
+            <div class="border-2 border-dashed border-[#CBBBA8] bg-[#FFFDF8] p-3 text-center text-xs text-[#7A6D79]">
+              还没有回信，在下方写下第一封回信吧 ✉
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = replies
+          .map((r) => {
+            const isP1 = r.author === 'P1';
+            const authorLabel = isP1 ? state.p1Name : state.p2Name;
+            const rText = r.text || '';
+            return `
+              <div class="border-2 border-[#3A2E39] p-2.5 ${isP1 ? 'bg-[#FFF0F4]' : 'bg-[#EEF7FF]'} space-y-1">
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="px-1.5 py-0.5 border border-[#3A2E39] bg-white text-[10px] font-bold">${escapeHtml(authorLabel)} 回信</span>
+                  <span class="text-[#6B5B69]">${rText.length} 字 · ${escapeHtml(r.time || '')}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-[#3A2E39] whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(rText)}</p>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function openReadLetterModal(letterId) {
+        const letter = state.notes.find((n) => n.id === letterId);
         if (!letter) return;
         const sender = letter.author === 'P1' ? state.p1Name : state.p2Name;
         const text = letter.text || '';
@@ -2655,8 +3128,47 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         document.getElementById('readLetterBody').textContent = text;
         document.getElementById('readLetterWordCount').textContent = `共 ${text.length} 字`;
         document.getElementById('readLetterTime').textContent = '投递于 ' + letter.time;
+        document.getElementById('replyTargetLetterId').value = letter.id;
+        document.getElementById('replyAuthor').value = letter.author === 'P1' ? 'P2' : 'P1';
+        document.getElementById('replyBody').value = '';
+        updateReplyCharCount();
+        renderLetterReplies(letter);
         document.getElementById('readLetterModal').classList.remove('hidden');
+      }
+
+      document.getElementById('notesList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-read-letter]');
+        if (!btn) return;
+        openReadLetterModal(btn.dataset.readLetter);
         playChime('tap');
+      });
+
+      document.getElementById('replyBody').addEventListener('input', updateReplyCharCount);
+
+      document.getElementById('replyLetterForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const letterId = document.getElementById('replyTargetLetterId').value;
+        const author = document.getElementById('replyAuthor').value;
+        const text = document.getElementById('replyBody').value.trim();
+        if (!letterId || !text) return;
+
+        const letter = state.notes.find((n) => n.id === letterId);
+        if (!letter) return;
+
+        const now = new Date();
+        const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        if (!Array.isArray(letter.replies)) letter.replies = [];
+        letter.replies.push({ id: 'r' + Date.now(), author, time: timeStr, text });
+
+        document.getElementById('replyBody').value = '';
+        updateReplyCharCount();
+        commitState();
+        renderNotes();
+        renderLetterReplies(letter);
+        const listEl = document.getElementById('readLetterRepliesList');
+        listEl.scrollTop = listEl.scrollHeight;
+        playChime('heart');
+        showToast('回信已寄出并存档 💌');
       });
 
       document.getElementById('closeReadLetterBtn').addEventListener('click', () => {
