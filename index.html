@@ -370,6 +370,146 @@
       font-size: 20px;
       animation: cakeFall 2.4s ease-in forwards;
     }
+
+    /* ============================================================
+       ✨ FUSION CELEBRATION: RPG PARTY -> STARRY ARCHIVE STAMP
+       ============================================================ */
+    @keyframes fusionFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes rpgPopIn {
+      0% { opacity: 0; transform: scale(0.84) translateY(18px); }
+      70% { opacity: 1; transform: scale(1.03) translateY(-3px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes rpgDissolveOut {
+      0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
+      45% { opacity: 0.78; transform: scale(0.95) translateY(-6px); filter: blur(0.5px); }
+      100% { opacity: 0; transform: scale(0.76) translateY(-22px); filter: blur(4px); }
+    }
+    @keyframes spriteHop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes heartBurst {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.2); }
+      55% { opacity: 1; transform: translate(-50%, -10px) scale(1.28); }
+      100% { opacity: 1; transform: translate(-50%, -6px) scale(1); }
+    }
+    @keyframes heartFloatBeat {
+      0%, 100% { transform: translate(-50%, -6px) scale(1); }
+      50% { transform: translate(-50%, -12px) scale(1.14); }
+    }
+    @keyframes pixelConfettiFall {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 220px)) rotate(var(--rot, 240deg)) scale(0.7); }
+    }
+    @keyframes cometLeft {
+      0% { opacity: 0; transform: translate(-38vw, -18vh) scale(0.5); }
+      20% { opacity: 1; }
+      65% { opacity: 1; transform: translate(-9vw, 6vh) scale(0.95); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1.15); }
+    }
+    @keyframes cometRight {
+      0% { opacity: 0; transform: translate(38vw, 18vh) scale(0.5); }
+      20% { opacity: 1; }
+      65% { opacity: 1; transform: translate(9vw, -6vh) scale(0.95); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1.15); }
+    }
+    @keyframes nebulaBurst {
+      0% { opacity: 0; transform: scale(0.2); }
+      45% { opacity: 1; transform: scale(1.32); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes nebulaFadeUp {
+      0% { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(1.22) translateY(-16px); }
+    }
+    @keyframes cardFlipIn {
+      0% { opacity: 0; transform: translateY(24px) scale(0.76); }
+      65% { opacity: 1; transform: translateY(-4px) scale(1.03); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(2.8) rotate(-22deg); }
+      72% { opacity: 1; transform: scale(0.92) rotate(-7deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-9deg); }
+    }
+    @keyframes cardMicroShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-3px, 3px); }
+      50% { transform: translate(3px, -2px); }
+      75% { transform: translate(-2px, 1px); }
+    }
+    @keyframes starDustFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(0.2); }
+    }
+    .fusion-overlay {
+      animation: fusionFadeIn 0.35s ease-out forwards;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(255, 123, 156, 0.16), transparent 55%),
+        radial-gradient(circle at 25% 25%, rgba(140, 114, 232, 0.24), transparent 50%),
+        linear-gradient(180deg, #0E091E 0%, #1B1236 55%, #120B26 100%);
+    }
+    .rpg-stage-card {
+      animation: rpgPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      box-shadow: 0 0 0 4px #3A2E39, 8px 8px 0px #090612, 0 0 36px rgba(255, 123, 156, 0.32);
+    }
+    .rpg-dissolve-out {
+      animation: rpgDissolveOut 0.68s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+      pointer-events: none;
+    }
+    .rpg-scanlines {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.04) 0px,
+        rgba(255, 255, 255, 0.04) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+    .rpg-sprite-walk {
+      animation: spriteHop 0.34s steps(2, end) infinite;
+    }
+    .rpg-heart-burst {
+      animation: heartBurst 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards, heartFloatBeat 1.1s ease-in-out 0.55s infinite;
+    }
+    .rpg-confetti {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      animation: pixelConfettiFall var(--dur, 1.8s) cubic-bezier(0.18, 0.72, 0.32, 1) forwards;
+    }
+    .comet-left-run {
+      animation: cometLeft 1.2s cubic-bezier(0.22, 0.86, 0.36, 1) forwards;
+    }
+    .comet-right-run {
+      animation: cometRight 1.2s cubic-bezier(0.22, 0.86, 0.36, 1) forwards;
+    }
+    .nebula-burst-run {
+      animation: nebulaBurst 0.6s ease-out forwards;
+    }
+    .nebula-fade-up {
+      animation: nebulaFadeUp 0.45s ease-in forwards;
+    }
+    .archive-card-in {
+      animation: cardFlipIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      box-shadow: 0 0 0 3px #3A2E39, 8px 8px 0px #080512, 0 0 38px rgba(255, 123, 156, 0.3);
+    }
+    .stamp-slam-run {
+      animation: stampSlam 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .card-shake-run {
+      animation: cardMicroShake 0.24s ease-in-out;
+    }
+    .stardust-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      animation: starDustFly var(--sdur, 1.2s) ease-out forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -496,7 +636,7 @@
           <div class="pixel-box-sm bg-[#FFE58F] p-4 space-y-3">
             <div class="text-xs font-bold flex items-center justify-between">
               <span id="counterHeadline">设定我们在一起的起始日</span>
-              <span class="font-pixel text-[10px]" id="counterBadge">NEW</span>
+              <div class="flex items-center gap-1.5"><button id="replaySinceBtn" type="button" class="hidden pixel-btn bg-white px-1.5 py-0.5 text-[10px] font-bold" title="重温在一起的瞬间">✨ 重温</button><span class="font-pixel text-[10px]" id="counterBadge">NEW</span></div>
             </div>
 
             <!-- Unset State: One-time lock-in form -->
@@ -740,16 +880,16 @@
   <div id="confirmSinceModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
     <div class="pixel-box bg-white w-full max-w-sm p-5 space-y-4">
       <div class="flex items-center justify-between border-b-2 border-[#3A2E39] pb-2">
-        <h3 class="font-extrabold text-base">🔒 确认锁定起始日？</h3>
+        <h3 class="font-extrabold text-base">♥ 要把这一天定为我们的开始吗？</h3>
         <button type="button" id="cancelLockSinceBtn" class="pixel-btn bg-[#FFE3EA] px-2 py-0.5 text-xs font-bold">✕</button>
       </div>
       <p class="text-sm text-[#5C4D5B] leading-relaxed">
-        你选择的起始日是 <strong id="pendingSinceDisplay" class="text-[#FF7B9C]"></strong>。<br/>
-        确认锁定后，该日期将被<strong>永久锁定，后续无法再修改</strong>。确定现在锁定吗？
+        你选定的起始日是 <strong id="pendingSinceDisplay" class="text-[#FF7B9C]"></strong>。<br/>
+        确认后，这个属于我们的特别日子将被<strong>永久锁定珍藏，不可再修改</strong>哦！
       </p>
       <div class="flex justify-end gap-2 pt-1">
         <button type="button" id="cancelLockSinceBtn2" class="pixel-btn bg-[#F3ECE1] px-3 py-1.5 text-xs font-bold">再检查一下</button>
-        <button type="button" id="confirmLockSinceBtn" class="pixel-btn bg-[#FF7B9C] text-white px-4 py-1.5 text-xs font-bold">确认永久锁定</button>
+        <button type="button" id="confirmLockSinceBtn" class="pixel-btn bg-[#FF7B9C] text-white px-4 py-1.5 text-xs font-bold">♥ 确认在一起</button>
       </div>
     </div>
   </div>
@@ -989,6 +1129,165 @@
     </div>
   </div>
 
+  <!-- FUSION MODAL: ACT 1 RPG PARTY -> TRANSITION -> ACT 2 STARRY ARCHIVE STAMP -->
+  <div id="fusionOverlay" class="hidden fixed inset-0 z-[70] fusion-overlay flex items-center justify-center p-4 overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none">
+      <span class="pixel-star" style="top:9%;left:14%;--dur:2.3s"></span>
+      <span class="pixel-star pink" style="top:17%;left:83%;--dur:2.8s"></span>
+      <span class="pixel-star cyan" style="top:29%;left:21%;--dur:2.5s"></span>
+      <span class="pixel-star" style="top:24%;left:67%;--dur:3.1s"></span>
+      <span class="pixel-star pink" style="top:73%;left:15%;--dur:2.6s"></span>
+      <span class="pixel-star cyan" style="top:79%;left:84%;--dur:2.9s"></span>
+      <span class="pixel-star" style="top:86%;left:48%;--dur:2.4s"></span>
+      <span class="pixel-star pink" style="top:12%;left:46%;--dur:3.2s"></span>
+    </div>
+
+    <!-- ACT 1: RPG PARTY JOINED -->
+    <div id="fusionAct1" class="rpg-stage-card relative w-full max-w-lg bg-[#1D1536] border-4 border-[#FFE58F] p-5 sm:p-6 text-[#FFF8EE] space-y-4 overflow-hidden">
+      <div class="rpg-scanlines absolute inset-0 pointer-events-none"></div>
+
+      <div class="relative z-10 flex items-center justify-between border-b-2 border-[#7D63D6] pb-2.5">
+        <span class="font-pixel text-[10px] sm:text-xs text-[#FFE58F]">★ QUEST CLEAR :: NEW GAME ★</span>
+        <span id="rpgStageDateBadge" class="font-vt text-lg font-bold bg-[#FF7B9C] text-white px-2 py-0.5 border-2 border-[#3A2E39]">SINCE ----.--.--</span>
+      </div>
+
+      <div class="relative z-10 h-44 bg-[#120C24] border-2 border-[#7D63D6] overflow-hidden flex items-end justify-center pb-5">
+        <span class="pixel-star" style="top:18%;left:15%;--dur:2.2s"></span>
+        <span class="pixel-star pink" style="top:24%;left:78%;--dur:2.7s"></span>
+        <span class="pixel-star cyan" style="top:14%;left:50%;--dur:2.4s"></span>
+        <span class="pixel-star" style="top:42%;left:88%;--dur:3.0s"></span>
+
+        <div class="absolute bottom-0 inset-x-0 h-5 bg-[#2A6F5B] border-t-2 border-[#A8E6CF]"></div>
+
+        <div id="rpgCenterHeart" class="hidden absolute left-1/2 top-9 z-20 rpg-heart-burst text-center pointer-events-none">
+          <div class="inline-block bg-[#FF5D8F] border-2 border-[#FFF8EE] px-2.5 py-1 shadow-[3px_3px_0_#090612]">
+            <span class="text-xl sm:text-2xl leading-none">♥</span>
+          </div>
+          <div class="font-pixel text-[9px] text-[#FFE58F] mt-1 tracking-wider">PARTY +1!</div>
+        </div>
+
+        <div id="rpgP1Wrap" class="absolute bottom-5 transition-all duration-[1150ms] ease-out flex flex-col items-center" style="left: 8%;">
+          <div id="rpgBubble1" class="opacity-0 transition-opacity duration-300 mb-1.5 bg-white text-[#3A2E39] border-2 border-[#3A2E39] px-2 py-0.5 text-[11px] font-extrabold whitespace-nowrap shadow-[2px_2px_0_#090612]">
+            准备好了吗？
+          </div>
+          <svg id="rpgP1Sprite" class="w-14 h-14 pixel-img rpg-sprite-walk" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="1" width="6" height="2" fill="#3A2E39"/>
+            <rect x="4" y="3" width="8" height="4" fill="#FFD7BA"/>
+            <rect x="4" y="2" width="2" height="3" fill="#3A2E39"/>
+            <rect x="10" y="2" width="2" height="3" fill="#3A2E39"/>
+            <rect x="6" y="4" width="1" height="1" fill="#3A2E39"/>
+            <rect x="9" y="4" width="1" height="1" fill="#3A2E39"/>
+            <rect x="5" y="5" width="1" height="1" fill="#FF7B9C"/>
+            <rect x="10" y="5" width="1" height="1" fill="#FF7B9C"/>
+            <rect x="4" y="7" width="8" height="5" fill="#FF7B9C"/>
+            <rect x="7" y="8" width="2" height="2" fill="#FFE58F"/>
+            <rect x="5" y="12" width="2" height="3" fill="#5C4D5B"/>
+            <rect x="9" y="12" width="2" height="3" fill="#5C4D5B"/>
+          </svg>
+          <span id="rpgP1NameTag" class="mt-0.5 font-pixel text-[8px] text-[#FFB3C8]">平平</span>
+        </div>
+
+        <div id="rpgP2Wrap" class="absolute bottom-5 transition-all duration-[1150ms] ease-out flex flex-col items-center" style="right: 8%;">
+          <div id="rpgBubble2" class="opacity-0 transition-opacity duration-300 mb-1.5 bg-[#FFE58F] text-[#3A2E39] border-2 border-[#3A2E39] px-2 py-0.5 text-[11px] font-extrabold whitespace-nowrap shadow-[2px_2px_0_#090612]">
+            YES! ♥
+          </div>
+          <svg id="rpgP2Sprite" class="w-14 h-14 pixel-img rpg-sprite-walk" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="1" width="6" height="2" fill="#2B2129"/>
+            <rect x="4" y="3" width="8" height="4" fill="#FFE0C8"/>
+            <rect x="4" y="2" width="1" height="2" fill="#2B2129"/>
+            <rect x="11" y="2" width="1" height="2" fill="#2B2129"/>
+            <rect x="6" y="4" width="1" height="1" fill="#2B2129"/>
+            <rect x="9" y="4" width="1" height="1" fill="#2B2129"/>
+            <rect x="5" y="5" width="1" height="1" fill="#FF7B9C"/>
+            <rect x="10" y="5" width="1" height="1" fill="#FF7B9C"/>
+            <rect x="4" y="7" width="8" height="5" fill="#7CC6FE"/>
+            <rect x="7" y="8" width="2" height="2" fill="#FFFFFF"/>
+            <rect x="5" y="12" width="2" height="3" fill="#3A2E39"/>
+            <rect x="9" y="12" width="2" height="3" fill="#3A2E39"/>
+          </svg>
+          <span id="rpgP2NameTag" class="mt-0.5 font-pixel text-[8px] text-[#9EE2FF]">Yeti</span>
+        </div>
+      </div>
+
+      <div class="relative z-10 bg-[#251C3D] border-2 border-[#9C84F2] p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-sm sm:text-base text-[#FFE58F]">🎉 双人小队集结完毕！</span>
+          <span class="font-pixel text-[9px] text-[#A8E6CF]">LV.1 COUPLE</span>
+        </div>
+        <p id="rpgTypewriterText" class="text-xs sm:text-sm leading-relaxed text-[#F4EEFF] min-h-[44px]"></p>
+      </div>
+
+      <div class="relative z-10 flex items-center justify-between text-[11px] text-[#C4B7E2]">
+        <span id="rpgStageCue">✨ 正在生成专属星海存档卡...</span>
+        <button id="skipToAct2Btn" type="button" class="pixel-btn bg-[#2B2147] text-[#FFE58F] px-2.5 py-1 text-[11px] font-bold">
+          下一步 ▶
+        </button>
+      </div>
+    </div>
+
+    <!-- ACT 2A: CONVERGING TWIN STARS -->
+    <div id="twinStarsStage" class="hidden relative flex items-center justify-center w-full max-w-md h-64">
+      <div id="cometP1" class="absolute flex flex-col items-center">
+        <div class="w-5 h-5 bg-[#FF7B9C] border-2 border-white shadow-[0_0_16px_#FF7B9C]"></div>
+        <span id="cometP1Label" class="mt-2 font-pixel text-[9px] text-[#FFB3C8] bg-[#161026]/80 px-1.5 py-0.5 border border-[#FF7B9C]">平平</span>
+      </div>
+      <div id="cometP2" class="absolute flex flex-col items-center">
+        <div class="w-5 h-5 bg-[#8BE9FD] border-2 border-white shadow-[0_0_16px_#8BE9FD]"></div>
+        <span id="cometP2Label" class="mt-2 font-pixel text-[9px] text-[#CBEAFF] bg-[#161026]/80 px-1.5 py-0.5 border border-[#8BE9FD]">Yeti</span>
+      </div>
+
+      <div id="constellationHeart" class="hidden flex flex-col items-center text-center">
+        <svg class="w-28 h-28 pixel-img drop-shadow-[0_0_18px_rgba(255,123,156,0.75)]" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 7h4v2h2v2h2V9h2V7h4v5h-2v3h-2v2h-2v2h-2v-2H9v-2H7v-3H5V7z" fill="#FF7B9C" stroke="#FFF8EE" stroke-width="1.2"/>
+          <rect x="6" y="8" width="2" height="2" fill="#FFE58F"/>
+          <rect x="16" y="8" width="2" height="2" fill="#8BE9FD"/>
+        </svg>
+        <span class="font-pixel text-[10px] text-[#FFE58F] tracking-widest mt-1">STARS ALIGNED ♥</span>
+      </div>
+    </div>
+
+    <!-- ACT 2B: LOVE ARCHIVE CARD & PIXEL STAMP -->
+    <div id="archiveCardWrap" class="hidden relative z-10 w-full max-w-md">
+      <div id="archiveCardBox" class="archive-card-in relative bg-[#FFFDF7] border-[3px] border-[#3A2E39] p-5 sm:p-6 text-[#3A2E39] space-y-4">
+        <div class="flex items-center justify-between border-b-2 border-dashed border-[#3A2E39] pb-2.5">
+          <span class="font-pixel text-[10px] bg-[#D6C8FF] border-2 border-[#3A2E39] px-2 py-1">LOVE.OS // ARCHIVE</span>
+          <span class="font-vt text-lg font-bold text-[#6B5B69]">NO.0001</span>
+        </div>
+
+        <div class="text-center space-y-2 py-1">
+          <div class="inline-flex items-center gap-2 bg-[#FFE3EA] border-2 border-[#3A2E39] px-3 py-1 text-xs font-extrabold">
+            <span id="cardP1Name">平平</span>
+            <span class="text-[#FF5D8F]">♥</span>
+            <span id="cardP2Name">Yeti</span>
+          </div>
+          <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight pt-1">正式开启我们的故事</h3>
+          <div class="font-vt text-3xl sm:text-4xl font-bold text-[#FF5D8F] tracking-wider" id="cardSinceDate">
+            SINCE 2026.12.03
+          </div>
+        </div>
+
+        <div class="bg-[#FFF8EE] border-2 border-[#3A2E39] p-3 text-xs sm:text-sm text-[#5C4D5B] leading-relaxed text-center">
+          “两颗原本独自闪烁的像素星，从这一天起正式连成同一片星海。<br/>故事刚刚开始，请多多指教 ♥”
+        </div>
+
+        <div id="archiveStamp" class="hidden pointer-events-none absolute right-4 bottom-16 sm:right-6 sm:bottom-16 border-[3px] border-[#FF5D8F] bg-[#FFE3EA]/90 px-3 py-1.5 text-center shadow-[2px_2px_0_#3A2E39]">
+          <div class="font-pixel text-[10px] text-[#D93860] leading-tight">LOCKED ♥</div>
+          <div class="font-pixel text-[8px] text-[#3A2E39] mt-0.5">FOREVER</div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-dashed border-[#3A2E39]">
+          <label class="flex items-center gap-1.5 text-[11px] font-bold text-[#6B5B69] cursor-pointer">
+            <input id="fusionAddTimelineChk" type="checkbox" checked class="accent-[#FF7B9C]" />
+            <span>同步写入时光轴第一条</span>
+          </label>
+          <button id="closeFusionBtn" type="button" class="pixel-btn bg-[#FF7B9C] text-white px-4 py-2 text-xs sm:text-sm font-bold">
+            ♥ 收下存档卡并开启故事
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       // ============================================================
@@ -1160,6 +1459,7 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
           if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
             const remote = rows[0].data;
             if ((remote.updatedAt || 0) > (state.updatedAt || 0)) {
+              const wasLockedBeforePull = Boolean(state.startDateLocked);
               const keepFilter = state.filter;
               const keepWishFilter = state.wishFilter;
               state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), remote);
@@ -1167,6 +1467,16 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
               state.wishFilter = keepWishFilter;
               persistLocal();
               renderAll();
+              if (!wasLockedBeforePull && state.startDateLocked && state.startDate && silent) {
+                let alreadyCelebrated = false;
+                try {
+                  alreadyCelebrated = localStorage.getItem('pingping_yeti_celebrated_since') === '1';
+                } catch (e) {}
+                if (!alreadyCelebrated) {
+                  try { localStorage.setItem('pingping_yeti_celebrated_since', '1'); } catch (e) {}
+                  playFusionCelebration(state.startDate, true);
+                }
+              }
             }
           } else if (state.updatedAt > 0) {
             await pushToCloud();
@@ -1199,18 +1509,21 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
           }
           if (audioCtx.state === 'suspended') audioCtx.resume();
           const now = audioCtx.currentTime;
-          const notes = type === 'heart' ? [523.25, 659.25, 783.99] : [440, 554.37];
+          const notes = type === 'fanfare'
+            ? [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5]
+            : (type === 'heart' ? [523.25, 659.25, 783.99] : [440, 554.37]);
+          const step = type === 'fanfare' ? 0.11 : 0.06;
           notes.forEach((freq, idx) => {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'square';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.06);
-            gain.gain.setValueAtTime(0.05, now + idx * 0.06);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.14);
+            osc.frequency.setValueAtTime(freq, now + idx * step);
+            gain.gain.setValueAtTime(0.05, now + idx * step);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * step + 0.14);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
-            osc.start(now + idx * 0.06);
-            osc.stop(now + idx * 0.06 + 0.15);
+            osc.start(now + idx * step);
+            osc.stop(now + idx * step + 0.15);
           });
         } catch (e) {}
       }
@@ -1309,6 +1622,15 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
           badge.textContent = 'SINCE 待设定';
           headline.textContent = '设定我们在一起的起始日';
           cBadge.textContent = 'SET ONCE';
+          const inp = document.getElementById('heroSinceInput');
+          if (inp && !inp.value) {
+            const d = new Date();
+            inp.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          }
+        }
+        const replayBtn = document.getElementById('replaySinceBtn');
+        if (replayBtn) {
+          replayBtn.classList.toggle('hidden', !(state.startDateLocked && state.startDate));
         }
       }
 
@@ -1567,12 +1889,238 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         if (!pendingSinceDate || state.startDateLocked) return;
         state.startDate = pendingSinceDate;
         state.startDateLocked = true;
+        try { localStorage.setItem('pingping_yeti_celebrated_since', '1'); } catch (e) {}
         commitState();
         renderHero();
         closeConfirmSince();
-        playChime('heart');
-        showToast('🔒 起始日已永久锁定！');
+        playFusionCelebration(state.startDate, false);
       });
+
+      // ============================================================
+      // ✨ FUSION CELEBRATION: ACT 1 (RPG) -> SMOOTH TRANSITION -> ACT 2 (STARRY CARD)
+      // ============================================================
+      let fusionTimers = [];
+      let act2Started = false;
+
+      function clearFusionTimers() {
+        fusionTimers.forEach((id) => clearTimeout(id));
+        fusionTimers = [];
+      }
+
+      function spawnPixelFireworks(count) {
+        const colors = ['#FF7B9C', '#FFE58F', '#A8E6CF', '#BCE3FF', '#D6C8FF', '#FFFFFF'];
+        const glyphs = ['♥', '★', '✦', '▪', '♦'];
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('div');
+          el.className = 'rpg-confetti font-pixel text-xs';
+          el.textContent = glyphs[i % glyphs.length];
+          el.style.color = colors[i % colors.length];
+          el.style.left = (25 + Math.random() * 50) + 'vw';
+          el.style.top = (25 + Math.random() * 25) + 'vh';
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 80 + Math.random() * 210;
+          el.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
+          el.style.setProperty('--dy', Math.round(Math.sin(angle) * dist + 90) + 'px');
+          el.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 480) + 'deg');
+          el.style.setProperty('--dur', (1.2 + Math.random() * 0.9).toFixed(2) + 's');
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 2300);
+        }
+      }
+
+      function spawnStardustBurst(count) {
+        const colors = ['#FFE58F', '#FF7B9C', '#8BE9FD', '#D6C8FF', '#FFFFFF'];
+        const glyphs = ['✦', '★', '♥', '·', '✧'];
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('div');
+          el.className = 'stardust-particle font-pixel text-xs';
+          el.textContent = glyphs[i % glyphs.length];
+          el.style.color = colors[i % colors.length];
+          el.style.left = '50vw';
+          el.style.top = '48vh';
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const dist = 70 + Math.random() * 195;
+          el.style.setProperty('--sx', Math.round(Math.cos(angle) * dist) + 'px');
+          el.style.setProperty('--sy', Math.round(Math.sin(angle) * dist) + 'px');
+          el.style.setProperty('--sdur', (0.85 + Math.random() * 0.75).toFixed(2) + 's');
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 1850);
+        }
+      }
+
+      function transitionToAct2() {
+        if (act2Started) return;
+        act2Started = true;
+        clearFusionTimers();
+
+        const act1 = document.getElementById('fusionAct1');
+        const stage2 = document.getElementById('twinStarsStage');
+        const comet1 = document.getElementById('cometP1');
+        const comet2 = document.getElementById('cometP2');
+        const heart2 = document.getElementById('constellationHeart');
+        const cardWrap = document.getElementById('archiveCardWrap');
+        const cardBox = document.getElementById('archiveCardBox');
+        const stamp = document.getElementById('archiveStamp');
+
+        act1.classList.add('rpg-dissolve-out');
+        spawnStardustBurst(18);
+
+        fusionTimers.push(setTimeout(() => {
+          act1.classList.add('hidden');
+          stage2.classList.remove('hidden');
+          comet1.className = 'absolute flex flex-col items-center';
+          comet2.className = 'absolute flex flex-col items-center';
+          void comet1.offsetWidth;
+          comet1.classList.add('comet-left-run');
+          comet2.classList.add('comet-right-run');
+        }, 420));
+
+        fusionTimers.push(setTimeout(() => {
+          comet1.classList.add('hidden');
+          comet2.classList.add('hidden');
+          heart2.classList.remove('hidden');
+          heart2.classList.add('nebula-burst-run');
+          spawnStardustBurst(26);
+          playChime('heart');
+        }, 1620));
+
+        fusionTimers.push(setTimeout(() => {
+          heart2.classList.remove('nebula-burst-run');
+          heart2.classList.add('nebula-fade-up');
+        }, 2350));
+
+        fusionTimers.push(setTimeout(() => {
+          stage2.classList.add('hidden');
+          cardWrap.classList.remove('hidden');
+        }, 2720));
+
+        fusionTimers.push(setTimeout(() => {
+          stamp.classList.remove('hidden');
+          stamp.classList.add('stamp-slam-run');
+          cardBox.classList.add('card-shake-run');
+          spawnStardustBurst(22);
+          playChime('fanfare');
+        }, 3350));
+      }
+
+      function playFusionCelebration(dateStr, isReplay) {
+        clearFusionTimers();
+        act2Started = false;
+
+        const overlay = document.getElementById('fusionOverlay');
+        const act1 = document.getElementById('fusionAct1');
+        const p1Wrap = document.getElementById('rpgP1Wrap');
+        const p2Wrap = document.getElementById('rpgP2Wrap');
+        const p1Sprite = document.getElementById('rpgP1Sprite');
+        const p2Sprite = document.getElementById('rpgP2Sprite');
+        const b1 = document.getElementById('rpgBubble1');
+        const b2 = document.getElementById('rpgBubble2');
+        const heart1 = document.getElementById('rpgCenterHeart');
+        const typeEl = document.getElementById('rpgTypewriterText');
+        const stage2 = document.getElementById('twinStarsStage');
+        const heart2 = document.getElementById('constellationHeart');
+        const cardWrap = document.getElementById('archiveCardWrap');
+        const cardBox = document.getElementById('archiveCardBox');
+        const stamp = document.getElementById('archiveStamp');
+
+        const formattedDate = (dateStr || 'TODAY').replace(/-/g, '.');
+        document.getElementById('rpgP1NameTag').textContent = state.p1Name;
+        document.getElementById('rpgP2NameTag').textContent = state.p2Name;
+        document.getElementById('rpgStageDateBadge').textContent = 'SINCE ' + formattedDate;
+        document.getElementById('cometP1Label').textContent = state.p1Name;
+        document.getElementById('cometP2Label').textContent = state.p2Name;
+        document.getElementById('cardP1Name').textContent = state.p1Name;
+        document.getElementById('cardP2Name').textContent = state.p2Name;
+        document.getElementById('cardSinceDate').textContent = 'SINCE ' + formattedDate;
+
+        const chkWrap = document.getElementById('fusionAddTimelineChk').closest('label');
+        if (chkWrap) chkWrap.classList.toggle('hidden', Boolean(isReplay));
+
+        act1.classList.remove('hidden', 'rpg-dissolve-out');
+        p1Wrap.style.left = '8%';
+        p2Wrap.style.right = '8%';
+        p1Sprite.classList.add('rpg-sprite-walk');
+        p2Sprite.classList.add('rpg-sprite-walk');
+        b1.classList.add('opacity-0');
+        b2.classList.add('opacity-0');
+        heart1.classList.add('hidden');
+        typeEl.innerHTML = '';
+
+        stage2.classList.add('hidden');
+        heart2.classList.add('hidden');
+        heart2.classList.remove('nebula-burst-run', 'nebula-fade-up');
+        cardWrap.classList.add('hidden');
+        cardBox.classList.remove('card-shake-run');
+        stamp.classList.add('hidden');
+        stamp.classList.remove('stamp-slam-run');
+
+        overlay.classList.remove('hidden');
+
+        fusionTimers.push(setTimeout(() => {
+          b1.classList.remove('opacity-0');
+        }, 180));
+
+        fusionTimers.push(setTimeout(() => {
+          b2.classList.remove('opacity-0');
+          p1Wrap.style.left = 'calc(50% - 62px)';
+          p2Wrap.style.right = 'calc(50% - 62px)';
+        }, 380));
+
+        fusionTimers.push(setTimeout(() => {
+          p1Sprite.classList.remove('rpg-sprite-walk');
+          p2Sprite.classList.remove('rpg-sprite-walk');
+          heart1.classList.remove('hidden');
+          playChime('fanfare');
+          spawnPixelFireworks(26);
+        }, 1540));
+
+        const fullMsg = `从这一刻起，${state.p1Name} ♥ ${state.p2Name} 正式组成双人冒险小队！往后的每一个昼夜，都一起存进我们的像素星海。`;
+        fusionTimers.push(setTimeout(() => {
+          let i = 0;
+          const typeTick = () => {
+            if (i <= fullMsg.length) {
+              typeEl.innerHTML = escapeHtml(fullMsg.slice(0, i)) + '<span class="blink-cursor text-[#FFE58F]">_</span>';
+              i += 1;
+              fusionTimers.push(setTimeout(typeTick, 32));
+            }
+          };
+          typeTick();
+        }, 1660));
+
+        fusionTimers.push(setTimeout(() => {
+          transitionToAct2();
+        }, 4100));
+      }
+
+      document.getElementById('skipToAct2Btn').addEventListener('click', transitionToAct2);
+
+      document.getElementById('closeFusionBtn').addEventListener('click', () => {
+        clearFusionTimers();
+        document.getElementById('fusionOverlay').classList.add('hidden');
+        const chk = document.getElementById('fusionAddTimelineChk');
+        const chkVisible = chk && !chk.closest('label').classList.contains('hidden');
+        if (chkVisible && chk.checked && state.startDate) {
+          const alreadyHasStart = state.milestones.some((m) => m.tag === 'START' && m.date === state.startDate);
+          if (!alreadyHasStart) {
+            state.milestones.push({
+              id: 'ms_start_' + Date.now(),
+              date: state.startDate,
+              tag: 'START',
+              title: `${state.p1Name} & ${state.p2Name} 在一起啦`,
+              desc: 'LOVE.OS 正式启动双人模式，两颗像素星连成同一片星海！',
+              color: '#FFE3EA'
+            });
+            commitState();
+            renderTimeline();
+          }
+        }
+        playChime('heart');
+      });
+
+      document.getElementById('replaySinceBtn').addEventListener('click', () => {
+        playFusionCelebration(state.startDate, true);
+      });
+
 
       // Birthday Mode: Solar 6/6 (平平) + Chinese Lunar 8/5 (Yeti)
       const LUNAR_8_5_FALLBACK = {
@@ -2115,11 +2663,14 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         state.p2Name = document.getElementById('inputP2Name').value.trim() || 'Yeti';
         state.slogan = document.getElementById('inputSlogan').value.trim() || state.slogan;
 
+        let lockedViaSettings = false;
         if (!state.startDateLocked) {
           const dVal = document.getElementById('inputStartDate').value;
           if (dVal) {
             state.startDate = dVal;
             state.startDateLocked = true;
+            lockedViaSettings = true;
+            try { localStorage.setItem('pingping_yeti_celebrated_since', '1'); } catch (e) {}
           }
         }
 
@@ -2133,8 +2684,12 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
           commitState();
           renderAll();
           document.getElementById('settingsModal').classList.add('hidden');
-          playChime('heart');
-          showToast('设定已保存！');
+          if (lockedViaSettings) {
+            playFusionCelebration(state.startDate, false);
+          } else {
+            playChime('heart');
+            showToast('设定已保存！');
+          }
         };
 
         if (coverFile) {
