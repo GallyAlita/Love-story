@@ -560,7 +560,11 @@
           <span id="themeIcon">🌙</span>
           <span class="hidden sm:inline" id="themeLabel">星空</span>
         </button>
-        <button id="bgmBtn" type="button" class="pixel-btn bg-[#FFE58F] px-2.5 py-1.5 text-xs font-bold flex items-center gap-1" title="开关 8-bit 音效">
+        <button id="musicBtn" type="button" class="pixel-btn bg-[#FFE3EA] px-2.5 py-1.5 text-xs font-bold flex items-center gap-1" title="播放/暂停背景音乐：邓紫棋 - 喜欢你">
+          <span id="musicIcon">🎵</span>
+          <span class="hidden sm:inline" id="musicLabel">喜欢你</span>
+        </button>
+        <button id="bgmBtn" type="button" class="pixel-btn bg-[#FFE58F] px-2.5 py-1.5 text-xs font-bold flex items-center gap-1" title="开关 8-bit 按键音效">
           <span id="bgmIcon">🔇</span>
           <span class="hidden sm:inline" id="bgmLabel">音效</span>
         </button>
@@ -1288,6 +1292,8 @@
     </div>
   </div>
 
+  <audio id="bgMusicAudio" src="bgm.mp3" loop preload="auto"></audio>
+
   <script>
     (function () {
       // ============================================================
@@ -1518,7 +1524,7 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
             const gain = audioCtx.createGain();
             osc.type = 'square';
             osc.frequency.setValueAtTime(freq, now + idx * step);
-            gain.gain.setValueAtTime(0.05, now + idx * step);
+            gain.gain.setValueAtTime(0.15, now + idx * step);
             gain.gain.exponentialRampToValueAtTime(0.001, now + idx * step + 0.14);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
@@ -2325,6 +2331,59 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
       });
 
       // Top bar & Hero buttons
+      const bgMusicAudio = document.getElementById('bgMusicAudio');
+      const musicBtn = document.getElementById('musicBtn');
+      const musicIcon = document.getElementById('musicIcon');
+      const musicLabel = document.getElementById('musicLabel');
+      let musicUserPaused = false;
+
+      if (bgMusicAudio) {
+        bgMusicAudio.volume = 0.45;
+        const updateMusicUI = (playing) => {
+          musicIcon.textContent = playing ? '🎶' : '🎵';
+          musicLabel.textContent = playing ? '播放中' : '喜欢你';
+          musicBtn.classList.toggle('bg-[#A8E6CF]', playing);
+          musicBtn.classList.toggle('bg-[#FFE3EA]', !playing);
+        };
+
+        const tryStartBgMusic = () => {
+          if (musicUserPaused || !bgMusicAudio.paused) return;
+          const p = bgMusicAudio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {});
+          }
+        };
+
+        bgMusicAudio.addEventListener('play', () => updateMusicUI(true));
+        bgMusicAudio.addEventListener('pause', () => updateMusicUI(false));
+
+        // Attempt autoplay immediately; if blocked by browser policy, start on first user gesture
+        tryStartBgMusic();
+        const unlockAudioOnGesture = (ev) => {
+          if (ev.target && ev.target.closest && ev.target.closest('#musicBtn')) return;
+          tryStartBgMusic();
+          if (!bgMusicAudio.paused || musicUserPaused) {
+            document.removeEventListener('pointerdown', unlockAudioOnGesture, true);
+            document.removeEventListener('keydown', unlockAudioOnGesture, true);
+          }
+        };
+        document.addEventListener('pointerdown', unlockAudioOnGesture, true);
+        document.addEventListener('keydown', unlockAudioOnGesture, true);
+
+        musicBtn.addEventListener('click', () => {
+          if (bgMusicAudio.paused) {
+            musicUserPaused = false;
+            const p = bgMusicAudio.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => showToast('无法播放背景音乐，请检查音频文件'));
+            }
+          } else {
+            musicUserPaused = true;
+            bgMusicAudio.pause();
+          }
+        });
+      }
+
       document.getElementById('bgmBtn').addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         document.getElementById('bgmIcon').textContent = soundEnabled ? '🔊' : '🔇';
