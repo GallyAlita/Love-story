@@ -115,6 +115,7 @@
         #EBDCCB 31px,
         #EBDCCB 32px
       );
+      background-attachment: local;
       line-height: 32px;
     }
 
@@ -1064,7 +1065,7 @@
 
   <!-- MODAL: WRITE LOVE LETTER -->
   <div id="letterModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
-    <div id="letterModalCard" class="pixel-box bg-[#FFFDF7] w-full max-w-md p-5 space-y-4">
+    <div id="letterModalCard" class="pixel-box bg-[#FFFDF7] w-full max-w-lg p-5 space-y-4">
       <div class="flex items-center justify-between border-b-2 border-[#3A2E39] pb-2">
         <div class="flex items-center gap-2">
           <span class="font-pixel text-[10px] bg-[#FF7B9C] text-white px-2 py-1 border border-[#3A2E39]">NEW LETTER</span>
@@ -1094,7 +1095,6 @@
             type="text"
             placeholder="信件标题（如：写给下班回家的你）"
             class="w-full border-2 border-[#3A2E39] px-3 py-2 text-sm font-bold bg-white focus:outline-none"
-            maxlength="30"
             required
           />
         </div>
@@ -1102,12 +1102,15 @@
         <div>
           <textarea
             id="letterBody"
-            rows="5"
+            rows="10"
             placeholder="在这里写下想说的话..."
-            class="w-full border-2 border-[#3A2E39] px-3 py-1 text-sm letter-paper focus:outline-none resize-none"
-            maxlength="300"
+            class="w-full border-2 border-[#3A2E39] px-3 py-1 text-sm letter-paper focus:outline-none resize-y min-h-[160px] max-h-[50vh]"
             required
           ></textarea>
+          <div class="flex items-center justify-between text-[11px] text-[#6B5B69] mt-1">
+            <span>不限字数，想写多少都可以</span>
+            <span id="letterCharCount" class="font-bold">已写 0 字</span>
+          </div>
         </div>
 
         <div class="flex items-center justify-between pt-1">
@@ -1122,14 +1125,17 @@
 
   <!-- MODAL: READ SAVED LETTER -->
   <div id="readLetterModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
-    <div class="pixel-box bg-[#FFFDF7] w-full max-w-md p-5 space-y-4 animate-letter-pop">
+    <div class="pixel-box bg-[#FFFDF7] w-full max-w-lg p-5 space-y-4 animate-letter-pop">
       <div class="flex items-center justify-between border-b-2 border-[#3A2E39] pb-2">
         <span id="readLetterMeta" class="font-pixel text-[10px] bg-[#FFE58F] border border-[#3A2E39] px-2 py-1"></span>
         <button type="button" id="closeReadLetterBtn" class="pixel-btn bg-[#FFE3EA] px-2 py-0.5 text-xs font-bold">✕</button>
       </div>
-      <h3 id="readLetterTitle" class="font-extrabold text-lg text-[#3A2E39]"></h3>
-      <div id="readLetterBody" class="letter-paper border-2 border-[#3A2E39] p-3 min-h-[140px] text-sm text-[#3A2E39] whitespace-pre-wrap"></div>
-      <div class="text-right text-xs font-bold text-[#6B5B69]" id="readLetterTime"></div>
+      <h3 id="readLetterTitle" class="font-extrabold text-lg text-[#3A2E39] break-words"></h3>
+      <div id="readLetterBody" class="letter-paper border-2 border-[#3A2E39] p-3 min-h-[160px] max-h-[55vh] overflow-y-auto text-sm text-[#3A2E39] whitespace-pre-wrap break-words"></div>
+      <div class="flex items-center justify-between text-xs font-bold text-[#6B5B69]">
+        <span id="readLetterWordCount"></span>
+        <span id="readLetterTime"></span>
+      </div>
     </div>
   </div>
 
@@ -1795,16 +1801,20 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
             const isP1 = n.author === 'P1';
             const authorLabel = isP1 ? state.p1Name : state.p2Name;
             const title = n.title || '一封悄悄话';
+            const text = n.text || '';
             return `
               <button type="button" data-read-letter="${escapeHtml(n.id)}" class="w-full text-left border-2 border-[#3A2E39] p-2.5 ${isP1 ? 'bg-[#FFF0F4]' : 'bg-[#EEF7FF]'} hover:translate-x-0.5 transition-transform flex items-center justify-between gap-2 cursor-pointer">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2 mb-0.5">
-                    <span class="px-1.5 py-0.5 border border-[#3A2E39] bg-white text-[10px] font-bold">${escapeHtml(authorLabel)}</span>
+                    <span class="px-1.5 py-0.5 border border-[#3A2E39] bg-white text-[10px] font-bold shrink-0">${escapeHtml(authorLabel)}</span>
                     <span class="font-bold text-xs sm:text-sm truncate">✉ ${escapeHtml(title)}</span>
                   </div>
-                  <p class="text-xs text-[#5C4D5B] truncate">${escapeHtml(n.text)}</p>
+                  <p class="text-xs text-[#5C4D5B] line-clamp-2 break-words">${escapeHtml(text)}</p>
                 </div>
-                <span class="text-[11px] text-[#6B5B69] shrink-0">${escapeHtml(n.time)}</span>
+                <div class="text-right shrink-0">
+                  <span class="block text-[11px] text-[#6B5B69]">${escapeHtml(n.time)}</span>
+                  <span class="block text-[10px] text-[#8A7B88]">${text.length} 字</span>
+                </div>
               </button>
             `;
           })
@@ -1829,9 +1839,18 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         setTimeout(() => el.remove(), 1100);
       }
 
+      function updateLetterCharCount() {
+        const bodyEl = document.getElementById('letterBody');
+        const countEl = document.getElementById('letterCharCount');
+        if (bodyEl && countEl) {
+          countEl.textContent = `已写 ${bodyEl.value.length} 字`;
+        }
+      }
+
       function openLetterModal() {
         const modal = document.getElementById('letterModal');
         const card = document.getElementById('letterModalCard');
+        updateLetterCharCount();
         modal.classList.remove('hidden');
         card.classList.remove('animate-letter-pop');
         void card.offsetWidth;
@@ -2601,6 +2620,8 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         document.getElementById('letterModal').classList.add('hidden');
       });
 
+      document.getElementById('letterBody').addEventListener('input', updateLetterCharCount);
+
       document.getElementById('writeLetterForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const author = document.getElementById('letterAuthor').value;
@@ -2613,6 +2634,7 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         document.getElementById('letterModal').classList.add('hidden');
         document.getElementById('letterTitle').value = '';
         document.getElementById('letterBody').value = '';
+        updateLetterCharCount();
 
         animateEnvelopeIntoMailbox(() => {
           state.notes.unshift({ id: 'n' + Date.now(), author, time: timeStr, title, text });
@@ -2627,9 +2649,11 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         const letter = state.notes.find((n) => n.id === btn.dataset.readLetter);
         if (!letter) return;
         const sender = letter.author === 'P1' ? state.p1Name : state.p2Name;
+        const text = letter.text || '';
         document.getElementById('readLetterMeta').textContent = `FROM ${sender}`;
         document.getElementById('readLetterTitle').textContent = letter.title || '一封悄悄话';
-        document.getElementById('readLetterBody').textContent = letter.text;
+        document.getElementById('readLetterBody').textContent = text;
+        document.getElementById('readLetterWordCount').textContent = `共 ${text.length} 字`;
         document.getElementById('readLetterTime').textContent = '投递于 ' + letter.time;
         document.getElementById('readLetterModal').classList.remove('hidden');
         playChime('tap');
