@@ -511,6 +511,54 @@
       z-index: 9999;
       animation: starDustFly var(--sdur, 1.2s) ease-out forwards;
     }
+
+    /* Movie Review Speech Bubble Popover */
+    .movie-bubble-pill {
+      position: relative;
+    }
+    .movie-bubble-pill::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-right: 6px solid #3A2E39;
+    }
+    body.night-mode .movie-bubble-pill::before {
+      border-right-color: #9C84F2;
+    }
+    .movie-bubble-popover::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      right: 22px;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 9px solid #3A2E39;
+    }
+    .movie-bubble-popover::after {
+      content: "";
+      position: absolute;
+      top: -6px;
+      right: 24px;
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 7px solid #FFFDF7;
+    }
+    body.night-mode .movie-bubble-popover::before {
+      border-bottom-color: #8B72E8;
+    }
+    body.night-mode .movie-bubble-popover::after {
+      border-bottom-color: #251C3D;
+    }
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -547,6 +595,7 @@
       <nav class="hidden md:flex items-center gap-5 text-sm font-bold">
         <a href="#hero" class="hover:text-[#FF7B9C] transition-colors">首页</a>
         <a href="#timeline" class="hover:text-[#FF7B9C] transition-colors">时光轴</a>
+        <a href="#movies" class="hover:text-[#FF7B9C] transition-colors">电影</a>
         <a href="#gallery" class="hover:text-[#FF7B9C] transition-colors">照片墙</a>
         <a href="#wishlist" class="hover:text-[#FF7B9C] transition-colors">愿望单</a>
         <a href="#lovebox" class="hover:text-[#FF7B9C] transition-colors">情书箱</a>
@@ -745,7 +794,29 @@
       </div>
     </section>
 
-    <!-- 3. PHOTO WALL SECTION -->
+    <!-- 3. MOVIE LOG SECTION -->
+    <section id="movies" class="space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="font-pixel text-[10px] text-[#FF7B9C] block mb-1">MOVIE LOG</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold">一起看过的电影</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="movieCountBadge" class="bg-[#FFE58F] border-2 border-[#3A2E39] px-2.5 py-1 text-xs font-bold">
+            共 0 部
+          </span>
+          <button id="openAddMovieBtn" type="button" class="pixel-btn bg-[#D6C8FF] px-3.5 py-2 text-xs sm:text-sm font-bold">
+            + 记录新电影
+          </button>
+        </div>
+      </div>
+
+      <div id="movieList" class="space-y-3">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 4. PHOTO WALL SECTION -->
     <section id="gallery" class="space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -771,7 +842,7 @@
       </div>
     </section>
 
-    <!-- 4. WISHLIST & LOVE MAILBOX (2-COL ON DESKTOP) -->
+    <!-- 5. WISHLIST & LOVE MAILBOX (2-COL ON DESKTOP) -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Bucket List (想做的事 & 一起做过的事) -->
       <div id="wishlist" class="lg:col-span-6 pixel-box p-5 space-y-4 bg-white">
@@ -1232,6 +1303,50 @@
     </div>
   </div>
 
+  <!-- MODAL: ADD / EDIT MOVIE -->
+  <div id="movieModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+    <div class="pixel-box bg-[#FFFDF7] w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-[#3A2E39] pb-2">
+        <div class="flex items-center gap-2">
+          <span class="font-pixel text-[10px] bg-[#D6C8FF] text-[#3A2E39] px-2 py-1 border border-[#3A2E39]">MOVIE</span>
+          <h3 id="movieModalTitle" class="font-extrabold text-base">🎬 记录看过的电影</h3>
+        </div>
+        <button type="button" id="closeMovieModalBtn" class="pixel-btn bg-[#FFE3EA] px-2 py-0.5 text-xs font-bold">✕</button>
+      </div>
+      <form id="movieForm" class="space-y-3 text-sm">
+        <input type="hidden" id="movieEditId" />
+        <div>
+          <label class="block font-bold mb-1 text-xs">电影名称</label>
+          <input id="movieTitleInput" type="text" placeholder="如：爱在黎明破晓前 / 疯狂动物城" maxlength="40" class="w-full border-2 border-[#3A2E39] px-3 py-2 bg-white focus:outline-none" required />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1 text-xs">观影日期</label>
+            <input id="movieDateInput" type="date" class="w-full border-2 border-[#3A2E39] px-2.5 py-2 text-xs bg-white" required />
+          </div>
+          <div>
+            <label class="block font-bold mb-1 text-xs">心动评分</label>
+            <select id="movieRatingInput" class="w-full border-2 border-[#3A2E39] px-2.5 py-2 text-xs font-bold bg-white">
+              <option value="5">♥♥♥♥♥ 超级喜欢</option>
+              <option value="4">♥♥♥♥♡ 很不错</option>
+              <option value="3">♥♥♥♡♡ 还可以</option>
+              <option value="2">♥♥♡♡♡ 一般般</option>
+              <option value="1">♥♡♡♡♡ 踩雷啦</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1 text-xs">观影地点 / 方式（可选）</label>
+          <input id="moviePlaceInput" type="text" placeholder="如：万达影城 3号厅 / 一起窝在沙发" maxlength="30" class="w-full border-2 border-[#3A2E39] px-3 py-2 text-xs bg-white focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancelMovieBtn" class="pixel-btn bg-[#F3ECE1] px-3 py-1.5 text-xs font-bold">取消</button>
+          <button type="submit" id="movieSubmitBtn" class="pixel-btn bg-[#FF7B9C] text-white px-4 py-1.5 text-xs font-bold">存入观影档案</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- FUSION MODAL: ACT 1 RPG PARTY -> TRANSITION -> ACT 2 STARRY ARCHIVE STAMP -->
   <div id="fusionOverlay" class="hidden fixed inset-0 z-[70] fusion-overlay flex items-center justify-center p-4 overflow-hidden">
     <div class="absolute inset-0 pointer-events-none">
@@ -1432,6 +1547,7 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         photos: [],
         wishes: [],
         notes: [],
+        movies: [],
         updatedAt: 0
       };
 
@@ -1975,12 +2091,143 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
           .join('');
       }
 
+      let openMovieBubbleId = null;
+      const movieReviewDrafts = {};
+
+      function renderMovies() {
+        const listEl = document.getElementById('movieList');
+        const countBadge = document.getElementById('movieCountBadge');
+        if (!listEl || !countBadge) return;
+
+        const movies = Array.isArray(state.movies) ? state.movies : [];
+        countBadge.textContent = `共 ${movies.length} 部`;
+
+        if (!movies.length) {
+          listEl.innerHTML = `
+            <div class="pixel-box-sm bg-[#FFFDF8] p-8 text-center space-y-3">
+              <div class="font-pixel text-xs text-[#FF7B9C]">NO MOVIES YET</div>
+              <p class="text-sm text-[#5C4D5B]">还没有记录看过的电影，看完第一部就把它放进我们的观影小档案吧！</p>
+              <button type="button" data-quick-movie class="pixel-btn bg-[#D6C8FF] px-4 py-2 text-xs font-bold">+ 记录第一部电影</button>
+            </div>
+          `;
+          return;
+        }
+
+        const sorted = [...movies].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        listEl.innerHTML = sorted
+          .map((mv) => {
+            const reviews = Array.isArray(mv.reviews) ? mv.reviews : [];
+            const hasP1 = reviews.some((r) => r.author === 'P1');
+            const hasP2 = reviews.some((r) => r.author === 'P2');
+            const ratingNum = Math.min(5, Math.max(1, Number(mv.rating) || 5));
+            const heartsStr = '♥'.repeat(ratingNum) + '♡'.repeat(5 - ratingNum);
+            const isOpen = openMovieBubbleId === mv.id;
+            const draft = movieReviewDrafts[mv.id] || { author: hasP1 && !hasP2 ? 'P2' : 'P1', text: '' };
+
+            const reviewsHtml = reviews.length
+              ? reviews
+                  .map((r) => {
+                    const isP1 = r.author === 'P1';
+                    const authorName = isP1 ? state.p1Name : state.p2Name;
+                    return `
+                      <div class="border-2 border-[#3A2E39] p-2.5 ${isP1 ? 'bg-[#FFF0F4]' : 'bg-[#EEF7FF]'} space-y-1">
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                          <span class="px-1.5 py-0.5 border border-[#3A2E39] bg-white text-[10px] font-bold">${escapeHtml(authorName)}</span>
+                          <div class="flex items-center gap-2">
+                            <span class="text-[#6B5B69]">${escapeHtml(r.time || '')}</span>
+                            <button type="button" data-del-movie-review="${escapeHtml(mv.id)}|${escapeHtml(r.id)}" class="text-[10px] font-bold text-[#8A7B88] hover:text-[#D93860]">删除</button>
+                          </div>
+                        </div>
+                        <p class="text-xs sm:text-sm text-[#3A2E39] whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(r.text || '')}</p>
+                      </div>
+                    `;
+                  })
+                  .join('')
+              : `<div class="border-2 border-dashed border-[#CBBBA8] bg-[#FFF8EE] p-3 text-center text-xs text-[#7A6D79]">还没有人写影评，点下面留下你们的观后感吧 💬</div>`;
+
+            return `
+              <div class="movie-card-item relative pixel-box-sm bg-white p-3.5 sm:p-4 ${isOpen ? 'z-20' : ''}">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-base leading-none">🎬</span>
+                      <h3 class="font-extrabold text-sm sm:text-base text-[#3A2E39] break-all">${escapeHtml(mv.title)}</h3>
+                      <span class="text-xs font-bold text-[#FF7B9C] tracking-tight" title="心动评分 ${ratingNum}/5">${heartsStr}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6B5B69]">
+                      <span class="font-vt text-base font-bold leading-none">📅 ${escapeHtml((mv.date || '').replace(/-/g, '.'))}</span>
+                      ${mv.place ? `<span>📍 ${escapeHtml(mv.place)}</span>` : ''}
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2 shrink-0">
+                    <!-- Compact Speech Bubble Trigger -->
+                    <button
+                      type="button"
+                      data-toggle-movie-bubble="${escapeHtml(mv.id)}"
+                      class="movie-bubble-pill pixel-btn ml-1 px-2.5 py-1 text-xs font-bold flex items-center gap-1.5 ${isOpen ? 'bg-[#FF7B9C] text-white' : (reviews.length ? 'bg-[#FFE3EA] text-[#3A2E39]' : 'bg-[#FFF8EE] text-[#6B5B69]')}"
+                      title="点击展开/收起影评气泡"
+                    >
+                      <span>💬</span>
+                      <span>${reviews.length ? reviews.length : '影评'}</span>
+                      ${hasP1 || hasP2 ? `
+                        <span class="inline-flex items-center gap-0.5 ml-0.5">
+                          ${hasP1 ? '<span class="w-2 h-2 rounded-full bg-[#FF5D8F] border border-[#3A2E39] inline-block" title="已写影评"></span>' : ''}
+                          ${hasP2 ? '<span class="w-2 h-2 rounded-full bg-[#7CC6FE] border border-[#3A2E39] inline-block" title="已写影评"></span>' : ''}
+                        </span>
+                      ` : ''}
+                    </button>
+
+                    <button type="button" data-edit-movie="${escapeHtml(mv.id)}" class="text-[11px] font-bold text-[#6B5B69] hover:text-[#3A2E39] px-1">编辑</button>
+                    <button type="button" data-del-movie="${escapeHtml(mv.id)}" class="text-[11px] font-bold text-[#8A7B88] hover:text-[#D93860] px-1">删除</button>
+                  </div>
+                </div>
+
+                ${isOpen ? `
+                  <div data-movie-bubble-panel="${escapeHtml(mv.id)}" class="movie-bubble-popover relative mt-3 sm:ml-auto sm:w-[440px] max-w-full bg-[#FFFDF7] border-[2.5px] border-[#3A2E39] shadow-[4px_4px_0_#3A2E39] p-3.5 space-y-3 animate-letter-pop">
+                    <div class="flex items-center justify-between border-b-2 border-dashed border-[#3A2E39] pb-2">
+                      <span class="text-xs font-extrabold text-[#3A2E39]">💬 《${escapeHtml(mv.title)}》影评气泡 (${reviews.length})</span>
+                      <button type="button" data-close-movie-bubble class="pixel-btn bg-[#FFE3EA] px-2 py-0.5 text-[11px] font-bold">✕</button>
+                    </div>
+
+                    <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                      ${reviewsHtml}
+                    </div>
+
+                    <form data-movie-review-form="${escapeHtml(mv.id)}" class="space-y-2 pt-2 border-t-2 border-dashed border-[#3A2E39]">
+                      <div class="flex items-center gap-2">
+                        <label class="text-[11px] font-bold text-[#6B5B69] shrink-0">发表人：</label>
+                        <select data-movie-review-author="${escapeHtml(mv.id)}" class="border-2 border-[#3A2E39] px-2 py-1 text-xs font-bold bg-white">
+                          <option value="P1" ${draft.author === 'P1' ? 'selected' : ''}>${escapeHtml(state.p1Name)}</option>
+                          <option value="P2" ${draft.author === 'P2' ? 'selected' : ''}>${escapeHtml(state.p2Name)}</option>
+                        </select>
+                      </div>
+                      <div class="flex gap-2 items-end">
+                        <textarea
+                          data-movie-review-input="${escapeHtml(mv.id)}"
+                          rows="2"
+                          placeholder="写下你的影评、感动瞬间或吐槽..."
+                          class="flex-1 border-2 border-[#3A2E39] px-2.5 py-1.5 text-xs bg-white focus:outline-none resize-none"
+                          required
+                        >${escapeHtml(draft.text || '')}</textarea>
+                        <button type="submit" class="pixel-btn bg-[#FF7B9C] text-white px-3 py-1.5 text-xs font-bold shrink-0">发送</button>
+                      </div>
+                    </form>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          })
+          .join('');
+      }
+
       function renderAll() {
         renderHero();
         renderTimeline();
         renderGallery();
         renderWishlist();
         renderNotes();
+        renderMovies();
         const readModal = document.getElementById('readLetterModal');
         if (readModal && !readModal.classList.contains('hidden')) {
           const openId = document.getElementById('replyTargetLetterId').value;
@@ -3297,6 +3544,208 @@ create policy "allow_all_couple_space" on couple_space for all using (true) with
         } else {
           finishSave();
         }
+      });
+
+      // ============================================================
+      // 🎬 MOVIE LOG & BUBBLE REVIEWS
+      // ============================================================
+      function openMovieModal(editId) {
+        const titleEl = document.getElementById('movieModalTitle');
+        const submitEl = document.getElementById('movieSubmitBtn');
+        const idInput = document.getElementById('movieEditId');
+        const nameInput = document.getElementById('movieTitleInput');
+        const dateInput = document.getElementById('movieDateInput');
+        const ratingInput = document.getElementById('movieRatingInput');
+        const placeInput = document.getElementById('moviePlaceInput');
+
+        if (editId) {
+          const mv = (state.movies || []).find((m) => m.id === editId);
+          if (!mv) return;
+          titleEl.textContent = '✎ 编辑电影记录';
+          submitEl.textContent = '保存修改';
+          idInput.value = mv.id;
+          nameInput.value = mv.title || '';
+          dateInput.value = mv.date || new Date().toISOString().slice(0, 10);
+          ratingInput.value = String(mv.rating || 5);
+          placeInput.value = mv.place || '';
+        } else {
+          titleEl.textContent = '🎬 记录看过的电影';
+          submitEl.textContent = '存入观影档案';
+          idInput.value = '';
+          nameInput.value = '';
+          dateInput.value = new Date().toISOString().slice(0, 10);
+          ratingInput.value = '5';
+          placeInput.value = '';
+        }
+        document.getElementById('movieModal').classList.remove('hidden');
+        setTimeout(() => nameInput.focus(), 40);
+      }
+
+      function closeMovieModal() {
+        document.getElementById('movieModal').classList.add('hidden');
+      }
+
+      document.getElementById('openAddMovieBtn').addEventListener('click', () => {
+        openMovieModal('');
+        playChime('tap');
+      });
+      document.getElementById('closeMovieModalBtn').addEventListener('click', closeMovieModal);
+      document.getElementById('cancelMovieBtn').addEventListener('click', closeMovieModal);
+
+      document.getElementById('movieForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('movieEditId').value;
+        const title = document.getElementById('movieTitleInput').value.trim();
+        const date = document.getElementById('movieDateInput').value;
+        const rating = Number(document.getElementById('movieRatingInput').value) || 5;
+        const place = document.getElementById('moviePlaceInput').value.trim();
+        if (!title || !date) return;
+
+        if (!Array.isArray(state.movies)) state.movies = [];
+
+        if (editId) {
+          const mv = state.movies.find((m) => m.id === editId);
+          if (mv) {
+            mv.title = title;
+            mv.date = date;
+            mv.rating = rating;
+            mv.place = place;
+          }
+          showToast('电影记录已更新！');
+        } else {
+          const newId = 'mv_' + Date.now();
+          state.movies.push({
+            id: newId,
+            title,
+            date,
+            rating,
+            place,
+            reviews: []
+          });
+          openMovieBubbleId = newId;
+          showToast('🎬 已添加！点击气泡就能写影评啦');
+        }
+
+        commitState();
+        renderMovies();
+        closeMovieModal();
+        playChime('heart');
+      });
+
+      const movieListEl = document.getElementById('movieList');
+
+      movieListEl.addEventListener('input', (e) => {
+        const ta = e.target.closest('[data-movie-review-input]');
+        if (!ta) return;
+        const mvId = ta.dataset.movieReviewInput;
+        if (!movieReviewDrafts[mvId]) movieReviewDrafts[mvId] = { author: 'P1', text: '' };
+        movieReviewDrafts[mvId].text = ta.value;
+      });
+
+      movieListEl.addEventListener('change', (e) => {
+        const sel = e.target.closest('[data-movie-review-author]');
+        if (!sel) return;
+        const mvId = sel.dataset.movieReviewAuthor;
+        if (!movieReviewDrafts[mvId]) movieReviewDrafts[mvId] = { author: 'P1', text: '' };
+        movieReviewDrafts[mvId].author = sel.value;
+      });
+
+      movieListEl.addEventListener('click', (e) => {
+        if (e.target.closest('.movie-card-item')) {
+          e.stopPropagation();
+        }
+        if (e.target.closest('[data-quick-movie]')) {
+          openMovieModal('');
+          playChime('tap');
+          return;
+        }
+
+        const bubbleBtn = e.target.closest('[data-toggle-movie-bubble]');
+        if (bubbleBtn) {
+          const id = bubbleBtn.dataset.toggleMovieBubble;
+          openMovieBubbleId = openMovieBubbleId === id ? null : id;
+          renderMovies();
+          playChime('tap');
+          return;
+        }
+
+        if (e.target.closest('[data-close-movie-bubble]')) {
+          openMovieBubbleId = null;
+          renderMovies();
+          playChime('tap');
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-edit-movie]');
+        if (editBtn) {
+          openMovieModal(editBtn.dataset.editMovie);
+          playChime('tap');
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-del-movie]');
+        if (delBtn) {
+          const id = delBtn.dataset.delMovie;
+          state.movies = (state.movies || []).filter((m) => m.id !== id);
+          if (openMovieBubbleId === id) openMovieBubbleId = null;
+          delete movieReviewDrafts[id];
+          commitState();
+          renderMovies();
+          playChime('tap');
+          showToast('已删除该电影记录');
+          return;
+        }
+
+        const delRevBtn = e.target.closest('[data-del-movie-review]');
+        if (delRevBtn) {
+          const [mvId, revId] = delRevBtn.dataset.delMovieReview.split('|');
+          const mv = (state.movies || []).find((m) => m.id === mvId);
+          if (!mv || !Array.isArray(mv.reviews)) return;
+          mv.reviews = mv.reviews.filter((r) => r.id !== revId);
+          commitState();
+          renderMovies();
+          playChime('tap');
+          showToast('已删除该条影评');
+        }
+      });
+
+      movieListEl.addEventListener('submit', (e) => {
+        const form = e.target.closest('[data-movie-review-form]');
+        if (!form) return;
+        e.preventDefault();
+        const mvId = form.dataset.movieReviewForm;
+        const mv = (state.movies || []).find((m) => m.id === mvId);
+        if (!mv) return;
+
+        const authorSel = form.querySelector(`[data-movie-review-author="${mvId}"]`);
+        const textEl = form.querySelector(`[data-movie-review-input="${mvId}"]`);
+        const author = authorSel ? authorSel.value : 'P1';
+        const text = textEl ? textEl.value.trim() : '';
+        if (!text) return;
+
+        const now = new Date();
+        const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        if (!Array.isArray(mv.reviews)) mv.reviews = [];
+        mv.reviews.push({
+          id: 'mr_' + Date.now(),
+          author,
+          time: timeStr,
+          text
+        });
+
+        delete movieReviewDrafts[mvId];
+        openMovieBubbleId = mvId;
+        commitState();
+        renderMovies();
+        playChime('heart');
+        showToast('💬 影评已添加到气泡中！');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!openMovieBubbleId) return;
+        if (e.target.closest('.movie-card-item') || e.target.closest('#movieModal')) return;
+        openMovieBubbleId = null;
+        renderMovies();
       });
 
       // Init & periodic cloud polling
